@@ -1,0 +1,37 @@
+"""Sistema integrado de automatización industrial (Tarea 5).
+
+Curso: Lenguajes Interpretados - 202037696_41
+"""
+from alertas_sobrecorriente import ejecutar_alertas
+from control_bombeo import ejecutar_monitoreo
+from mapa_registros_bme680 import ejecutar_menu
+
+OPCIONES = {
+    "1": ("Control de bombeo (Tarea 2)", ejecutar_monitoreo),
+    "2": ("Consulta de registros BME680 (Tarea 3)", ejecutar_menu),
+    "3": ("Alertas por sobrecorriente (Tarea 4)", ejecutar_alertas),
+}
+
+
+def main() -> None:
+    """Menú principal del sistema."""
+    while True:
+        print("\n" + "=" * 50)
+        print("  SISTEMA INTEGRADO — LENGUAJES INTERPRETADOS")
+        print("=" * 50)
+        for clave, (nombre, _) in OPCIONES.items():
+            print(f"  {clave}. {nombre}")
+        print("  0. Salir")
+        opcion = input("Seleccione una opción: ").strip()
+
+        if opcion == "0":
+            print("Sistema finalizado.")
+            break
+        if opcion in OPCIONES:
+            OPCIONES[opcion][1]()
+        else:
+            print("Opción no válida.")
+
+
+if __name__ == "__main__":
+    main()
