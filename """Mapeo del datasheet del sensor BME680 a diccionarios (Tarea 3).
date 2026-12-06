@@ -1,0 +1,86 @@
+"""Mapeo del datasheet del sensor BME680 a diccionarios (Tarea 3).
+
+Escenario 1: sensor de calidad de aire industrial, protocolo I2C.
+Estudiante: Brayan Rosendo Farfan Carvajal
+"""
+
+mapa_bme680 = {
+    "0x60": {
+        "registro_nombre": "Configuración de Filtro",
+        "status": True,
+        "calib_val": 12,
+        "limit": 100,
+    },
+    "0x61": {
+        "registro_nombre": "Control de Gas",
+        "status": True,
+        "calib_val": 55,
+        "limit": 200,
+    },
+    "0x62": {
+        "registro_nombre": "Datos de Humedad",
+        "status": False,
+        "calib_val": 88,
+        "limit": 90,
+    },
+}
+
+DIRECCIONES_VALIDAS = ["0x60", "0x61", "0x62"]
+MAX_INTENTOS = 3
+
+
+def consultar_registro(direccion: str):
+    """Consulta segura de un registro usando el método .get()."""
+    return mapa_bme680.get(direccion, None)
+
+
+def mostrar_registro(direccion: str, datos: dict) -> None:
+    """Imprime la información de un registro."""
+    activo = "Sí" if datos.get("status") else "No"
+    print("\nINFORMACIÓN DEL REGISTRO")
+    print(f"Dirección:   {direccion}")
+    print(f"Nombre:      {datos.get('registro_nombre')}")
+    print(f"Activo:      {activo}")
+    print(f"Valor calib.: {datos.get('calib_val')}")
+    print(f"Límite oper.: {datos.get('limit')}")
+    print("-" * 40 + "\n")
+
+
+def ejecutar_menu() -> None:
+    """Menú de consulta con límite de intentos para evitar bucles."""
+    print("=" * 55)
+    print("   SISTEMA DE CONSULTA — REGISTROS BME680")
+    print("=" * 55)
+    print(f"Direcciones disponibles: {', '.join(DIRECCIONES_VALIDAS)}")
+    print("Escriba 'salir' para finalizar la consulta.\n")
+
+    contador_intentos = 0
+    while contador_intentos < MAX_INTENTOS:
+        entrada = input(
+            "Ingrese la dirección hexadecimal del registro: "
+        ).strip().lower()
+
+        if entrada == "salir":
+            print("\nSesión finalizada por el usuario.")
+            return
+
+        contador_intentos += 1
+
+        if entrada not in DIRECCIONES_VALIDAS:
+            print(
+                f"Dirección no válida. Intento "
+                f"{contador_intentos} de {MAX_INTENTOS}."
+            )
+            continue
+
+        datos = consultar_registro(entrada)
+        if datos:
+            mostrar_registro(entrada, datos)
+        else:
+            print("No se encontró información para esa dirección.\n")
+
+    print("Se alcanzó el límite de consultas. Sesión finalizada.")
+
+
+if __name__ == "__main__":
+    ejecutar_menu()
