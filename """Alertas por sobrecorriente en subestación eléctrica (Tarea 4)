@@ -1,0 +1,72 @@
+"""Alertas por sobrecorriente en subestación eléctrica (Tarea 4).
+
+Escenario 1: búsqueda de valores críticos, optimización de CPU y PEP 8.
+Estudiante: Brayan Rosendo Farfan Carvajal
+"""
+import timeit
+
+LIMITE_CORRIENTE = 25.0
+MENSAJE_ALERTA = (
+    "ALERTA DE SOBRECORRIENTE DETECTADA EN LA SUBESTACIÓN: "
+    "EL VALOR SUPERA LOS LÍMITES"
+)
+
+historial_corriente = [1.5, 2.0, 12.8, 4.5, 30.2, 1.1] * 5000
+
+
+def buscar_valor_critico_original(valor: float, imprimir: bool = True) -> bool:
+    """Versión ineficiente: recorre toda la lista (sin break)."""
+    existe = False
+    for lectura in historial_corriente:
+        if lectura == valor:
+            existe = True
+    if existe and valor > LIMITE_CORRIENTE and imprimir:
+        print(MENSAJE_ALERTA)
+    return existe
+
+
+def buscar_valor_critico(valor: float, imprimir: bool = True) -> bool:
+    """Busca un valor en el historial y genera alerta si supera 25.0.
+
+    Optimización: detiene el ciclo al encontrar el primer valor.
+    """
+    existe = False
+    for lectura in historial_corriente:
+        if lectura == valor:
+            existe = True
+            break
+    if existe and valor > LIMITE_CORRIENTE and imprimir:
+        print(MENSAJE_ALERTA)
+    return existe
+
+
+def medir_tiempos(valor: float = 30.2, repeticiones: int = 200) -> None:
+    """Compara el tiempo de CPU de ambas versiones con timeit."""
+    t_original = timeit.timeit(
+        lambda: buscar_valor_critico_original(valor, False),
+        number=repeticiones,
+    ) / repeticiones
+    t_optimizado = timeit.timeit(
+        lambda: buscar_valor_critico(valor, False),
+        number=repeticiones * 100,
+    ) / (repeticiones * 100)
+
+    mejora = (1 - t_optimizado / t_original) * 100
+    print(f"Original:   {t_original * 1e6:10.2f} µs por llamada")
+    print(f"Optimizada: {t_optimizado * 1e6:10.2f} µs por llamada")
+    print(f"Aceleración: {t_original / t_optimizado:.1f} veces")
+    print(f"Reducción del tiempo de CPU: {mejora:.2f} %")
+
+
+def ejecutar_alertas() -> None:
+    """Demostración funcional y medición de tiempos."""
+    print("=== Prueba funcional ===")
+    print("¿30.2 existe?", buscar_valor_critico(30.2))
+    print("¿12.8 existe?", buscar_valor_critico(12.8))
+    print("¿99.9 existe?", buscar_valor_critico(99.9))
+    print("\n=== Marcas de tiempo de CPU ===")
+    medir_tiempos()
+
+
+if __name__ == "__main__":
+    ejecutar_alertas()
