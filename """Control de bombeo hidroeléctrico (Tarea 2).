@@ -1,0 +1,77 @@
+"""Control de bombeo hidroeléctrico (Tarea 2).
+
+Escenario 3: sistema de bombeo con sensor de nivel ultrasónico.
+Estudiante: Brayan Rosendo Farfan Carvajal
+"""
+import time
+
+NIVEL_MINIMO = 15
+NIVEL_MAXIMO = 85
+LIMITE_ITERACIONES = 20
+NIVELES_SIMULADOS = [
+    10, 12, 25, 40, 55, 70, 80, 88, 92, 95,
+    82, 60, 35, 18, 12, 5, 0, 22, 75, 100,
+]
+
+
+def clasificar_nivel(nivel: int) -> str:
+    """Clasifica la lectura del sensor según los umbrales del fabricante.
+
+    Retorna: 'falla', 'bajo', 'normal' o 'alto'.
+    """
+    if nivel in (0, 100):
+        return "falla"
+    if nivel < NIVEL_MINIMO:
+        return "bajo"
+    if nivel <= NIVEL_MAXIMO:
+        return "normal"
+    return "alto"
+
+
+def ejecutar_monitoreo(niveles=None, pausa: float = 0.3) -> int:
+    """Simula el monitoreo del tanque y retorna los ciclos ejecutados."""
+    if niveles is None:
+        niveles = NIVELES_SIMULADOS
+    contador = 0
+    monitoreo = True
+
+    print("=" * 65)
+    print("INICIO DEL SISTEMA DE MONITOREO — VALORES SIMULADOS")
+    print(f"Límite de muestreo: {LIMITE_ITERACIONES} ciclos")
+    print("=" * 65)
+
+    while monitoreo and contador < min(LIMITE_ITERACIONES, len(niveles)):
+        nivel_agua = niveles[contador]
+        contador += 1
+        print(f"\nCiclo {contador} de {LIMITE_ITERACIONES}")
+        print(f"  Lectura del sensor: {nivel_agua}%")
+
+        estado = clasificar_nivel(nivel_agua)
+        if estado == "falla":
+            print(f"  FALLA DE SENSOR: Lectura = {nivel_agua}%")
+            print("  Acción: Revisar sensor y detener sistema")
+            monitoreo = False
+        elif estado == "bajo":
+            print("  Nivel bajo")
+            print("  Bomba ENCENDIDA — Cargando tanque")
+        elif estado == "normal":
+            print("  Nivel normal")
+            print("  Sistema estable — Sin acción en bomba")
+        else:
+            print("  Nivel alto")
+            print("  Tanque lleno — Bomba APAGADA")
+
+        time.sleep(pausa)
+
+    print("\n" + "=" * 65)
+    if not monitoreo:
+        print(f"Sistema detenido en el ciclo {contador} por falla del sensor")
+    else:
+        print(f"Sistema detenido: se completaron {contador} muestreos")
+    print("FIN DEL PROCESO")
+    print("=" * 65)
+    return contador
+
+
+if __name__ == "__main__":
+    ejecutar_monitoreo()
